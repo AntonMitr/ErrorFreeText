@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:15
+    container_name: error-free-text-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: error_free_text
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres  -d error_free_text"]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+
+  app:
+    build: .
+    container_name: error-free-text-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/error_free_text
+      DB_USER: postgres
+      DB_PASSWORD: admin
+    ports:
+      - "8080:8080"
+
+volumes:
+  db-data:

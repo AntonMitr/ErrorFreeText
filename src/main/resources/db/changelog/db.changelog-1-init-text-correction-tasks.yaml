@@ -1,0 +1,57 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-init-text-correction-tasks
+      author: Mitroshin
+      changes:
+        - createTable:
+            tableName: text_correction_tasks
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: language
+                  type: varchar(2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: original_text
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: corrected_text
+                  type: text
+                  constraints:
+                    nullable: true
+              - column:
+                  name: error_message
+                  type: text
+                  constraints:
+                    nullable: true
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: text_correction_tasks
+            indexName: idx_text_correction_tasks_status_created_at
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: created_at
