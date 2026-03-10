@@ -20,7 +20,7 @@ public enum TaskLanguage {
         if (value == null) {
             throw new IllegalArgumentException("language is null");
         }
-        return TaskLanguage.valueOf(value.trim().toUpperCase(Locale.ROOT));
+        return TaskLanguage.valueOf(value.toUpperCase());
     }
 }
 

@@ -8,7 +8,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,10 +15,10 @@ import lombok.Setter;
 
 @Getter
 @Setter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "text_correction_tasks")
+@Table(name = "correction_tasks")
 public class TextCorrectionTaskEntity {
 
     @Id
@@ -33,13 +32,13 @@ public class TextCorrectionTaskEntity {
     @Column(nullable = false, length = 32)
     private TaskStatus status;
 
-    @Column(name = "original_text", nullable = false, columnDefinition = "text")
+    @Column(name = "original_text", nullable = false)
     private String originalText;
 
-    @Column(name = "corrected_text", columnDefinition = "text")
+    @Column(name = "corrected_text")
     private String correctedText;
 
-    @Column(name = "error_message", columnDefinition = "text")
+    @Column(name = "error_message")
     private String errorMessage;
 
     @Column(name = "created_at", nullable = false)

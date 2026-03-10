@@ -14,28 +14,29 @@ import java.util.UUID;
 import com.mitorsh.errorfreetext.model.TaskLanguage;
 import com.mitorsh.errorfreetext.model.TaskStatus;
 import com.mitorsh.errorfreetext.model.TextCorrectionTaskEntity;
+import com.mitorsh.errorfreetext.model.dto.TaskStatusResponse;
 import org.junit.jupiter.api.Test;
 
 class TextCorrectionTaskServiceTest {
 
-    private final TextCorrectionTaskRepository repository = mock(TextCorrectionTaskRepository.class);
-    private final TextCorrectionTaskService service = new TextCorrectionTaskService(repository);
+    private final TextCorrectionTaskRepository taskRepository = mock(TextCorrectionTaskRepository.class);
+    private final TextCorrectionTaskService taskService = new TextCorrectionTaskService(taskRepository);
 
     @Test
-    void getThrowsWhenNotFound() {
-        UUID id = UUID.randomUUID();
-        given(repository.findById(id)).willReturn(Optional.empty());
+    void shouldThrowWhenTaskNotFound() {
+        UUID taskId = UUID.randomUUID();
+        given(taskRepository.findById(taskId)).willReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.get(id))
+        assertThatThrownBy(() -> taskService.getTaskStatusResponse(taskId))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessageContaining(id.toString());
+                .hasMessageContaining(taskId.toString());
     }
 
     @Test
-    void getReturnsStatusResponse() {
-        UUID id = UUID.randomUUID();
-        var entity = new TextCorrectionTaskEntity(
-                id,
+    void shouldReturnTaskStatusResponse() {
+        UUID taskId = UUID.randomUUID();
+        TextCorrectionTaskEntity task = new TextCorrectionTaskEntity(
+                taskId,
                 TaskLanguage.RU,
                 TaskStatus.DONE,
                 "orig",
@@ -44,21 +45,21 @@ class TextCorrectionTaskServiceTest {
                 Instant.now(),
                 Instant.now()
         );
-        given(repository.findById(id)).willReturn(Optional.of(entity));
+        given(taskRepository.findById(taskId)).willReturn(Optional.of(task));
 
-        var response = service.get(id);
+        TaskStatusResponse taskStatus = taskService.getTaskStatusResponse(taskId);
 
-        assertThat(response.taskId()).isEqualTo(id);
-        assertThat(response.status()).isEqualTo(TaskStatus.DONE);
-        assertThat(response.correctedText()).isEqualTo("corr");
-        assertThat(response.errorMessage()).isNull();
+        assertThat(taskStatus.taskId()).isEqualTo(taskId);
+        assertThat(taskStatus.status()).isEqualTo(TaskStatus.DONE);
+        assertThat(taskStatus.correctedText()).isEqualTo("corr");
+        assertThat(taskStatus.errorMessage()).isNull();
     }
 
     @Test
-    void createPersistsNewTask() {
-        var request = new CreateTaskRequest("text", "RU");
-        UUID id = service.create(request);
-        assertThat(id).isNotNull();
+    void shouldCreateNewTask() {
+        CreateTaskRequest createRequest = new CreateTaskRequest("text", "RU");
+        UUID taskId = taskService.create(createRequest);
+        assertThat(taskId).isNotNull();
     }
 }
 

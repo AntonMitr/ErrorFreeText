@@ -30,14 +30,14 @@ class TaskControllerIntegrationTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private TextCorrectionTaskService service;
+    private TextCorrectionTaskService taskService;
 
     @Test
-    void createTaskReturns201WithLocationAndBody() throws Exception {
-        UUID id = UUID.randomUUID();
-        given(service.create(any(CreateTaskRequest.class))).willReturn(id);
+    void shouldCreateTask() throws Exception {
+        UUID taskId = UUID.randomUUID();
+        given(taskService.create(any(CreateTaskRequest.class))).willReturn(taskId);
 
-        String body = """
+        String requestJson = """
                 {
                   "text": "Корректный текст для проверки",
                   "language": "RU"
@@ -46,15 +46,15 @@ class TaskControllerIntegrationTest {
 
         mockMvc.perform(post("/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
+                        .content(requestJson))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/tasks/" + id))
-                .andExpect(jsonPath("$.taskId").value(id.toString()));
+                .andExpect(header().string("Location", "/tasks/" + taskId))
+                .andExpect(jsonPath("$.taskId").value(taskId.toString()));
     }
 
     @Test
-    void createTaskWithInvalidBodyReturns400() throws Exception {
-        String body = """
+    void shouldReturn400ForBadRequest() throws Exception {
+        String badRequestJson = """
                 {
                   "text": "",
                   "language": "XX"
@@ -63,7 +63,7 @@ class TaskControllerIntegrationTest {
 
         mockMvc.perform(post("/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
+                        .content(badRequestJson))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value(40001))
                 .andExpect(jsonPath("$.errorMessage").isNotEmpty())
@@ -71,29 +71,29 @@ class TaskControllerIntegrationTest {
     }
 
     @Test
-    void getTaskReturnsStatus() throws Exception {
-        UUID id = UUID.randomUUID();
-        var response = new TaskStatusResponse(id, TaskStatus.DONE, "corrected", null);
-        given(service.get(id)).willReturn(response);
+    void shouldReturnTaskStatus() throws Exception {
+        UUID taskId = UUID.randomUUID();
+        TaskStatusResponse task = new TaskStatusResponse(taskId, TaskStatus.DONE, "corrected", null);
+        given(taskService.getTaskStatusResponse(taskId)).willReturn(task);
 
-        mockMvc.perform(get("/tasks/{id}", id))
+        mockMvc.perform(get("/tasks/{id}", taskId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.taskId").value(id.toString()))
+                .andExpect(jsonPath("$.taskId").value(taskId.toString()))
                 .andExpect(jsonPath("$.status").value(TaskStatus.DONE.name()))
                 .andExpect(jsonPath("$.correctedText").value("corrected"))
                 .andExpect(jsonPath("$.errorMessage").doesNotExist());
     }
 
     @Test
-    void getTaskNotFoundReturns404() throws Exception {
-        UUID id = UUID.randomUUID();
-        given(service.get(id)).willThrow(new NotFoundException("Task with id: " + id + " not found"));
+    void shouldReturn404WhenTaskNotFound() throws Exception {
+        UUID taskId = UUID.randomUUID();
+        given(taskService.getTaskStatusResponse(taskId)).willThrow(new NotFoundException("Task with id: " + taskId + " not found"));
 
-        mockMvc.perform(get("/tasks/{id}", id))
+        mockMvc.perform(get("/tasks/{id}", taskId))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value(40401))
-                .andExpect(jsonPath("$.errorMessage").value("Task with id: " + id + " not found"))
-                .andExpect(jsonPath("$.path").value("/tasks/" + id));
+                .andExpect(jsonPath("$.errorMessage").value("Task with id: " + taskId + " not found"))
+                .andExpect(jsonPath("$.path").value("/tasks/" + taskId));
     }
 }
 

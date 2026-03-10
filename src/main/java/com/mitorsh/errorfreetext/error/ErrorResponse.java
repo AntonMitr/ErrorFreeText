@@ -2,7 +2,7 @@ package com.mitorsh.errorfreetext.error;
 
 import java.time.Instant;
 
-public record ApiErrorResponse(
+public record ErrorResponse(
         String errorMessage,
         int errorCode,
         Instant timestamp,

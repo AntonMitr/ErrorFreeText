@@ -17,59 +17,50 @@ public class TaskProcessingScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(TaskProcessingScheduler.class);
 
-    private final TextCorrectionTaskRepository repository;
+    private final TextCorrectionTaskRepository taskRepository;
     private final YandexSpellerClient spellerClient;
-    private final boolean enabled;
     private final int batchSize;
 
     public TaskProcessingScheduler(
-            TextCorrectionTaskRepository repository,
+            TextCorrectionTaskRepository taskRepository,
             YandexSpellerClient spellerClient,
-            @Value("${app.scheduler.enabled:true}") boolean enabled,
             @Value("${app.scheduler.batch-size:5}") int batchSize
     ) {
-        this.repository = repository;
+        this.taskRepository = taskRepository;
         this.spellerClient = spellerClient;
-        this.enabled = enabled;
         this.batchSize = batchSize;
     }
 
     @Scheduled(fixedDelayString = "${app.scheduler.fixed-delay}")
     @Transactional
     public void processNewTasks() {
-        if (!enabled) {
+        List<TextCorrectionTaskEntity> newTasks =
+                taskRepository.findByStatus(TaskStatus.NEW.name(), batchSize);
+        if (newTasks.isEmpty()) {
             return;
         }
-        List<TextCorrectionTaskEntity> tasks =
-                repository.lockNextBatchByStatus(TaskStatus.NEW.name(), batchSize);
-        if (tasks.isEmpty()) {
-            return;
-        }
-        log.info("Processing {} text correction tasks", tasks.size());
-        for (TextCorrectionTaskEntity task : tasks) {
+        log.info("Processing {} text correction tasks", newTasks.size());
+        for (TextCorrectionTaskEntity task : newTasks) {
             processSingleTask(task);
         }
     }
 
     private void processSingleTask(TextCorrectionTaskEntity task) {
         try {
-            Instant now = Instant.now();
-            task.setStatus(TaskStatus.IN_PROGRESS);
-            task.setUpdatedAt(now);
-            repository.save(task);
-
             String corrected = spellerClient.correctText(task.getOriginalText(), task.getLanguage());
 
             task.setCorrectedText(corrected);
             task.setStatus(TaskStatus.DONE);
             task.setUpdatedAt(Instant.now());
-            repository.save(task);
+            taskRepository.save(task);
+
+            log.info("Task {} processed successfully", task.getId());
         } catch (Exception ex) {
             log.error("Failed to process task {}", task.getId(), ex);
             task.setStatus(TaskStatus.ERROR);
             task.setErrorMessage(ex.getMessage());
             task.setUpdatedAt(Instant.now());
-            repository.save(task);
+            taskRepository.save(task);
         }
     }
 }

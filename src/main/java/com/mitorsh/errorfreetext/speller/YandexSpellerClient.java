@@ -3,13 +3,13 @@ package com.mitorsh.errorfreetext.speller;
 import com.mitorsh.errorfreetext.model.TaskLanguage;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.BodyInserters;
@@ -40,37 +40,34 @@ public class YandexSpellerClient {
     }
 
     public String correctText(String text, TaskLanguage language) {
-        var chunks = splitText(text, MAX_TEXT_LENGTH);
+        List<String> textChunks = splitText(text, MAX_TEXT_LENGTH);
         int options = buildOptions(text);
 
-        var corrected = new StringBuilder(text.length());
-        for (String chunk : chunks) {
-            var errors = callSpeller(chunk, language, options);
-            corrected.append(applyCorrections(chunk, errors));
+        StringBuilder correctedText = new StringBuilder(text.length());
+        for (String chunk : textChunks) {
+            List<SpellResult> errors = callSpeller(chunk, language, options);
+            correctedText.append(applyCorrections(chunk, errors));
         }
-        return corrected.toString();
+        return correctedText.toString();
     }
 
-    private List<YandexSpellerError> callSpeller(String text, TaskLanguage language, int options) {
+    private List<SpellResult> callSpeller(String text, TaskLanguage language, int options) {
         try {
-            var responseType = new ParameterizedTypeReference<List<List<YandexSpellerError>>>() {
-            };
-
-            var result = webClient.post()
-                    .uri("/checkTexts")
+            SpellResult[] result = webClient.post()
+                    .uri("/checkText")
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                     .body(BodyInserters.fromFormData("text", text)
                             .with("lang", language.toYandexLang())
                             .with("options", String.valueOf(options)))
                     .retrieve()
-                    .bodyToMono(responseType)
+                    .bodyToMono(SpellResult[].class)
                     .timeout(timeout)
                     .block();
 
-            if (result == null || result.isEmpty()) {
+            if (result == null || result.length == 0) {
                 return List.of();
             }
-            return result.get(0);
+            return Arrays.asList(result);
         } catch (Exception ex) {
             log.error("Error calling Yandex Speller", ex);
             throw ex;
@@ -78,7 +75,7 @@ public class YandexSpellerClient {
     }
 
     static List<String> splitText(String text, int maxChunkSize) {
-        var result = new ArrayList<String>();
+        List<String> result = new ArrayList<String>();
         int length = text.length();
         int offset = 0;
         while (offset < length) {
@@ -95,14 +92,14 @@ public class YandexSpellerClient {
         return result;
     }
 
-    static String applyCorrections(String original, List<YandexSpellerError> errors) {
+    static String applyCorrections(String original, List<SpellResult> errors) {
         if (errors == null || errors.isEmpty()) {
             return original;
         }
-        var builder = new StringBuilder(original);
-        var sorted = new ArrayList<>(errors);
-        sorted.sort(Comparator.comparingInt(YandexSpellerError::pos).reversed());
-        for (var error : sorted) {
+        StringBuilder builder = new StringBuilder(original);
+        List<SpellResult> sorted = new ArrayList<>(errors);
+        sorted.sort(Comparator.comparingInt(SpellResult::pos).reversed());
+        for (SpellResult error : sorted) {
             if (error.s() == null || error.s().isEmpty()) {
                 continue;
             }

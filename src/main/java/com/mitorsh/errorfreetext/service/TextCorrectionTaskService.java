@@ -20,11 +20,11 @@ public class TextCorrectionTaskService {
 
     @Transactional
     public UUID create(CreateTaskRequest request) {
-        var id = UUID.randomUUID();
-        var now = Instant.now();
+        UUID  taskId = UUID.randomUUID();
+        Instant now = Instant.now();
 
-        var entity = new TextCorrectionTaskEntity(
-                id,
+        TextCorrectionTaskEntity task = new TextCorrectionTaskEntity(
+                taskId,
                 TaskLanguage.fromString(request.language()),
                 TaskStatus.NEW,
                 request.text(),
@@ -33,20 +33,20 @@ public class TextCorrectionTaskService {
                 now,
                 now
         );
-        repository.save(entity);
-        return id;
+        repository.save(task);
+        return taskId;
     }
 
     @Transactional(readOnly = true)
-    public TaskStatusResponse get(UUID id) {
-        var entity = repository.findById(id)
+    public TaskStatusResponse getTaskStatusResponse(UUID id) {
+        TextCorrectionTaskEntity task = repository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Task with id: " + id + " not found"));
 
         return new TaskStatusResponse(
-                entity.getId(),
-                entity.getStatus(),
-                entity.getStatus() == TaskStatus.DONE ? entity.getCorrectedText() : null,
-                entity.getStatus() == TaskStatus.ERROR ? entity.getErrorMessage() : null
+                task.getId(),
+                task.getStatus(),
+                task.getStatus() == TaskStatus.DONE ? task.getCorrectedText() : null,
+                task.getStatus() == TaskStatus.ERROR ? task.getErrorMessage() : null
         );
     }
 }

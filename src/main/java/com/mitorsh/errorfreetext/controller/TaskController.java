@@ -21,19 +21,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class TaskController {
 
-    private final TextCorrectionTaskService service;
+    private final TextCorrectionTaskService taskService;
 
     @PostMapping
     public ResponseEntity<CreateTaskResponse> create(@Valid @RequestBody CreateTaskRequest request) {
-        var id = service.create(request);
+        UUID taskId = taskService.create(request);
         return ResponseEntity
-                .created(URI.create("/tasks/" + id))
-                .body(new CreateTaskResponse(id));
+                .created(URI.create("/tasks/" + taskId))
+                .body(new CreateTaskResponse(taskId));
     }
 
     @GetMapping("/{id}")
     public TaskStatusResponse get(@PathVariable UUID id) {
-        return service.get(id);
+        return taskService.getTaskStatusResponse(id);
     }
 }
 

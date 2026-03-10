@@ -2,7 +2,7 @@ package com.mitorsh.errorfreetext.speller;
 
 import java.util.List;
 
-public record YandexSpellerError(
+public record SpellResult(
         int code,
         int pos,
         int row,

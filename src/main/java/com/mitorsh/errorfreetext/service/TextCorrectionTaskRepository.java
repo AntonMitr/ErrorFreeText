@@ -12,14 +12,13 @@ public interface TextCorrectionTaskRepository extends JpaRepository<TextCorrecti
     @Query(
             value = """
                     select *
-                    from text_correction_tasks
+                    from correction_tasks
                     where status = :status
                     order by created_at
-                    for update skip locked
                     limit :limit
                     """,
             nativeQuery = true
     )
-    List<TextCorrectionTaskEntity> lockNextBatchByStatus(@Param("status") String status, @Param("limit") int limit);
+    List<TextCorrectionTaskEntity> findByStatus(@Param("status") String status, @Param("limit") int limit);
 }
 

@@ -1,12 +1,12 @@
 package com.mitorsh.errorfreetext.model.dto;
 
-import com.mitorsh.errorfreetext.validation.ValidTaskText;
+import com.mitorsh.errorfreetext.validation.ValidText;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
 public record CreateTaskRequest(
         @NotBlank(message = "text is required")
-        @ValidTaskText
+        @ValidText
         String text,
 
         @NotBlank(message = "language is required")

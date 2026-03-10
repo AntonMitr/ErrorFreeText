@@ -1,10 +1,10 @@
 databaseChangeLog:
   - changeSet:
-      id: 1-init-text-correction-tasks
+      id: 001-create-correction-tasks-table
       author: Mitroshin
       changes:
         - createTable:
-            tableName: text_correction_tasks
+            tableName: correction_tasks
             columns:
               - column:
                   name: id
@@ -48,8 +48,8 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - createIndex:
-            tableName: text_correction_tasks
-            indexName: idx_text_correction_tasks_status_created_at
+            tableName: correction_tasks
+            indexName: idx_correction_tasks_status_created_at
             columns:
               - column:
                   name: status

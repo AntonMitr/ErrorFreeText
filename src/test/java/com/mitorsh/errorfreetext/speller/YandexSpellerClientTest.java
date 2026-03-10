@@ -8,26 +8,28 @@ import org.junit.jupiter.api.Test;
 class YandexSpellerClientTest {
 
     @Test
-    void buildOptionsDetectsDigitsAndUrls() {
-        String text = "Text 123 and https://example.com";
-        int options = YandexSpellerClient.buildOptions(text);
-        assertThat(options).isEqualTo(2 + 4);
+    void shouldDetectDigitsAndUrls() {
+        String inputText = "Text 123 and https://example.com";
+        int options = YandexSpellerClient.buildOptions(inputText);
+        int expectedOptions = 2 + 4;
+        assertThat(options).isEqualTo(expectedOptions);
     }
 
     @Test
-    void splitTextProducesChunksWithinLimit() {
-        String text = "a".repeat(25000);
-        var chunks = YandexSpellerClient.splitText(text, 10000);
+    void shouldProduceChunksWithinLimit() {
+        String longText = "a".repeat(25000);
+        List<String> chunks = YandexSpellerClient.splitText(longText, 10000);
+        int maxChunkSize = 10000;
         assertThat(chunks).hasSize(3);
-        assertThat(chunks.get(0)).hasSizeLessThanOrEqualTo(10000);
-        assertThat(chunks.get(1)).hasSizeLessThanOrEqualTo(10000);
-        assertThat(chunks.get(2)).hasSizeLessThanOrEqualTo(10000);
+        assertThat(chunks.get(0)).hasSizeLessThanOrEqualTo(maxChunkSize);
+        assertThat(chunks.get(1)).hasSizeLessThanOrEqualTo(maxChunkSize);
+        assertThat(chunks.get(2)).hasSizeLessThanOrEqualTo(maxChunkSize);
     }
 
     @Test
-    void applyCorrectionsReplacesSubstrings() {
-        String original = "Ths is bad text";
-        var error = new YandexSpellerError(
+    void shouldReplaceErrorInText() {
+        String originalText = "Ths is bad text";
+        SpellResult wrongWordError = new SpellResult(
                 1,
                 0,
                 0,
@@ -36,8 +38,8 @@ class YandexSpellerClientTest {
                 "Ths",
                 List.of("This")
         );
-        String corrected = YandexSpellerClient.applyCorrections(original, List.of(error));
-        assertThat(corrected).isEqualTo("This is bad text");
+        String correctedText = YandexSpellerClient.applyCorrections(originalText, List.of(wrongWordError));
+        assertThat(correctedText).isEqualTo("This is bad text");
     }
 }
 

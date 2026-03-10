@@ -3,14 +3,14 @@ package com.mitorsh.errorfreetext.validation;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-public class ValidTaskTextValidator implements ConstraintValidator<ValidTaskText, String> {
+public class TextValidator implements ConstraintValidator<ValidText, String> {
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
         if (value == null) {
             return true;
         }
-        var trimmed = value.trim();
+        String trimmed = value.trim();
         if (trimmed.length() < 3) {
             return false;
         }
@@ -27,4 +27,3 @@ public class ValidTaskTextValidator implements ConstraintValidator<ValidTaskText
         return hasLetter;
     }
 }
-
