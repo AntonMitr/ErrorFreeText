@@ -12,4 +12,3 @@ public record SpellResult(
         List<String> s
 ) {
 }
-

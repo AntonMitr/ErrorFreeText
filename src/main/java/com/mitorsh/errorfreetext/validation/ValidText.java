@@ -18,4 +18,3 @@ public @interface ValidText {
 
     Class<? extends Payload>[] payload() default {};
 }
-

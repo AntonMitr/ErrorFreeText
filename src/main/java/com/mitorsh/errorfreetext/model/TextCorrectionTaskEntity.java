@@ -47,4 +47,3 @@ public class TextCorrectionTaskEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 }
-

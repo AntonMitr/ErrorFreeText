@@ -5,4 +5,3 @@ public class BadRequestException extends BaseException {
         super(message, 40001);
     }
 }
-

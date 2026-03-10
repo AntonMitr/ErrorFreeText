@@ -124,4 +124,3 @@ public class YandexSpellerClient {
         return options;
     }
 }
-

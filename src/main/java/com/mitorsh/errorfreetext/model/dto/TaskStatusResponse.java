@@ -11,4 +11,3 @@ public record TaskStatusResponse(
         String errorMessage
 ) {
 }
-

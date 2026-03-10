@@ -28,4 +28,3 @@ class TaskTextValidatorTest {
         assertThat(textValidator.isValid("Текст 123!!!", null)).isTrue();
     }
 }
-

@@ -36,4 +36,3 @@ public class TaskController {
         return taskService.getTaskStatusResponse(id);
     }
 }
-

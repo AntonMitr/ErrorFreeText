@@ -5,4 +5,3 @@ public class NotFoundException extends BaseException {
         super(message, 40401);
     }
 }
-

@@ -23,4 +23,3 @@ public enum TaskLanguage {
         return TaskLanguage.valueOf(value.toUpperCase());
     }
 }
-

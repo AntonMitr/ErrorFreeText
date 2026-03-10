@@ -83,4 +83,3 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(ex.getMessage(), ex.getErrorCode(), Instant.now(), path);
     }
 }
-

@@ -42,4 +42,3 @@ class YandexSpellerClientTest {
         assertThat(correctedText).isEqualTo("This is bad text");
     }
 }
-

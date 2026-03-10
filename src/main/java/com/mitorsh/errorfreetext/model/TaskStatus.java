@@ -5,4 +5,3 @@ public enum TaskStatus {
     DONE,
     ERROR
 }
-

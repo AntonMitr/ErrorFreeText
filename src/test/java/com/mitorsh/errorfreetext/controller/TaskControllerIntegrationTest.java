@@ -96,4 +96,3 @@ class TaskControllerIntegrationTest {
                 .andExpect(jsonPath("$.path").value("/tasks/" + taskId));
     }
 }
-

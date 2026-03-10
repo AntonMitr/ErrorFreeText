@@ -1,7 +1,7 @@
 FROM eclipse-temurin:17-jdk-alpine AS build
 WORKDIR /app
 COPY . .
-RUN ./gradlew bootJar --no-daemon
+RUN ./gradlew bootJar
 
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app

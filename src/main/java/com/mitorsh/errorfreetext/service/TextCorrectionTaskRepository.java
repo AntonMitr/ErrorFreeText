@@ -21,4 +21,3 @@ public interface TextCorrectionTaskRepository extends JpaRepository<TextCorrecti
     )
     List<TextCorrectionTaskEntity> findByStatus(@Param("status") String status, @Param("limit") int limit);
 }
-
